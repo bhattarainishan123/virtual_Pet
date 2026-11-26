@@ -2,7 +2,9 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="card">
+<div class="row g-4">
+    <div class="col-lg-7">
+<div class="card h-100">
     <div class="card-body">
         <h1>{{ pet.emoji }} 
             <span class="pet-name">
@@ -10,6 +12,11 @@
             </span>
         </h1>
         <p>{{ pet.species }} · Level {{ pet.level }}</p>
+
+        <div class="small">XP: {{ pet.xp }} / {{ pet.level *100 }}</div>
+        <div class="progress mb-3" style="height: 16px;">
+            <div class="progress-bar" style="width: {{ pet.xp /(pet.level*100)*100}}%; background: #B07A06;"></div>
+        </div>
 
         <div>Hunger: {{ pet.hunger }} / 100</div>
         <div class="progress mb-3">
@@ -38,5 +45,25 @@
             </form>
         </div>
     </div>
+</div>
+</div>
+
+<div class ="col-lg-5">
+    <div class="card h-100">
+        <div class="card-body">
+            <h4>Recent activity</h4>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span>🍖 Fed {{ pet.name }}</span><span class="text-secondary small">10:07 AM</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span>😴 {{ pet.name }} took a nap</span><span class="text-secondary small">9:40 AM</span>
+                </li>
+            </ul>
+
+        </div>
+
+    </div>
+</div>
 </div>
 {% endblock %}
