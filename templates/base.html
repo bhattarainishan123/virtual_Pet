@@ -35,6 +35,17 @@
             @media (prefers-reduced-motion: reduce) {
                 .pet-name span { animation: none; }
             }
+            
+            .pet-card {
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+            
+            .pet-card:has(input:checked) {
+                border: 3px solid #dc3545;
+                background: #fff1f2;
+                transform: translateY(-3px);
+            }
         </style>
     </head>
     <body>
@@ -57,5 +68,8 @@
             {% endfor %}
             {% block content %}{% endblock %}
         </div>
+        <footer class ="text-center text-secondary small py-4 mt-5 border-top">
+            Hangry Pets : CS122 Fall 2026
+        </footer>
     </body>
 </html>
