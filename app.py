@@ -88,3 +88,9 @@ def play():
 def sleep():
     flash(fake_pet["name"] + ' took a nap. 😴')
     return redirect(url_for("pet"))
+
+@app.route("/logout")
+def logout():
+    flash("You logged out.")
+    return redirect(url_for("login"))
+
