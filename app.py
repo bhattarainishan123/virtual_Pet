@@ -1,4 +1,8 @@
-from flask import Flask, render_template, redirect, url_for, request
+import io
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from flask import Flask, render_template, redirect, url_for, request, send_file
 app = Flask(__name__)
 fake_pet = {
     "name": "Blaze",
@@ -10,6 +14,8 @@ fake_pet = {
     "happiness": 28,
     "energy": 10,
 }
+care_counts = {"Feed": 12, "Play": 7, "Sleep": 9}
+
 @app.route("/")
 def pet():
     return render_template("pet.html", pet=fake_pet)
@@ -57,3 +63,26 @@ def signup():
     if request.method == "POST":
         return redirect(url_for("adopt"))
     return render_template("signup.html")
+
+@app.route("/history")
+def history():
+    return render_template("history.html", pet=fake_pet, care=care_counts)
+
+
+@app.route("/care-chart.png")
+def care_chart():
+    actions = list(care_counts.keys())
+    counts = list(care_counts.values())
+    colors = ["#D9622B", "#B07A06", "#2F6BB3"]
+
+    fig, ax = plt.subplots(figsize=(5, 3.5))
+    bars = ax.bar(actions, counts, color=colors, width=0.6)
+    ax.bar_label(bars, padding=3)
+    ax.set_ylabel("Number of actions")
+    ax.spines[["top", "right"]].set_visible(False)
+
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="png", bbox_inches="tight")
+    plt.close(fig)
+    buffer.seek(0)
+    return send_file(buffer, mimetype="image/png")
