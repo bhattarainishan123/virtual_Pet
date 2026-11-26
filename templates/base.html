@@ -34,21 +34,47 @@
 
             @media (prefers-reduced-motion: reduce) {
                 .pet-name span { animation: none; }
+                .cloud { animation: none; left: 30%; }
             }
             
             .pet-card {
                 cursor: pointer;
                 transition: all 0.15s;
             }
-            
+
             .pet-card:has(input:checked) {
                 border: 3px solid #dc3545;
                 background: #fff1f2;
                 transform: translateY(-3px);
             }
+
+            .scene {
+                position: relative;
+                height: 120px;
+                overflow: hidden;
+            }
+            .hills{
+                position: absolute;
+                left:0;
+                bottom: 0;
+                width: 100%;
+                height: 100%;
+            }
+            .cloud {
+                position: absolute;
+                animation: drift 80s linear infinite;
+            }
+            .cloud.c2{
+                animation-duration: 110s;
+                animation-delay: -55s;
+            }
+            @keyframes drift{
+                from { left: 100%; }
+                to { left: -120px; }
+            }
         </style>
     </head>
-    <body>
+    <body class="d-flex flex-column min-vh-100">
         <nav class="navbar bg-body-tertiary border-bottom">
             <div class="container">
                 <a class="navbar-brand text-danger logo-font" href="{{ url_for('pet')}}">Hangry Pets</a>
@@ -62,13 +88,38 @@
                 </div>
             </div>
         </nav>
-        <div class="container mt-4">
+        <div class="container mt-4 flex-grow-1">
             {% for message in get_flashed_messages() %}
                 <div class="alert alert-success">{{ message }}</div>
             {% endfor %}
             {% block content %}{% endblock %}
         </div>
-        <footer class ="text-center text-secondary small py-4 mt-5 border-top">
+        <div class="scene">
+            <svg class="hills" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0 70 Q200 30 400 65 T800 60 T1200 55 V120 H0 Z" fill="#DCEBC5"/>
+                <path d="M0 95 Q250 70 500 90 T1000 85 T1200 83 V120 H0 Z" fill="#C3DDA2"/>
+                <path d="M0 100 Q250 76 500 96 T1000 91 T1200 89"
+                    fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"
+                    opacity=".85" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <svg class="cloud" viewBox="0 0 100 44" width="100" height="44" style="top: 6px">
+                <g fill="#fff" opacity=".9">
+                    <circle cx="30" cy="26" r="14"/>
+                    <circle cx="52" cy="18" r="18"/>
+                    <circle cx="74" cy="26" r="13"/>
+                    <rect x="28" y="24" width="48" height="16" rx="8"/>
+                </g>
+            </svg>
+            <svg class="cloud c2" viewBox="0 0 100 44" width="77" height="31" style="top: 30px">
+                <g fill="#fff" opacity=".9">
+                    <circle cx="30" cy="26" r="14"/>
+                    <circle cx="52" cy="18" r="18"/>
+                    <circle cx="74" cy="26" r="13"/>
+                    <rect x="28" y="24" width="48" height="16" rx="8"/>
+                </g>
+            </svg>
+        </div>
+        <footer class ="text-center text-secondary small py-3" style="background: #C3DDA2;">
             Hangry Pets : CS122 Fall 2026
         </footer>
     </body>
