@@ -51,6 +51,9 @@
             </div>
         </nav>
         <div class="container mt-4">
+            {% for message in get_flashed_messages() %}
+                <div class="alert alert-success">{{ message }}</div>
+            {% endfor %}
             {% block content %}{% endblock %}
         </div>
     </body>

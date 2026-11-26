@@ -2,8 +2,9 @@ import io
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from flask import Flask, render_template, redirect, url_for, request, send_file
+from flask import Flask, render_template, redirect, url_for, request, send_file, flash
 app = Flask(__name__)
+app.secret_key = "hangry-pets-dev-key"
 fake_pet = {
     "name": "Blaze",
     "emoji": "🐉",
@@ -20,20 +21,6 @@ care_counts = {"Feed": 12, "Play": 7, "Sleep": 9}
 def pet():
     return render_template("pet.html", pet=fake_pet)
 
-
-@app.route("/feed", methods=["POST"])
-def feed():
-    return redirect(url_for("pet"))
-
-
-@app.route("/play", methods=["POST"])
-def play():
-    return redirect(url_for("pet"))
-
-
-@app.route("/sleep", methods=["POST"])
-def sleep():
-    return redirect(url_for("pet"))
 
 @app.route("/adopt", methods=["GET", "POST"])
 def adopt():
@@ -86,3 +73,18 @@ def care_chart():
     plt.close(fig)
     buffer.seek(0)
     return send_file(buffer, mimetype="image/png")
+
+@app.route("/feed", methods=["POST"])
+def feed():
+    flash(fake_pet["name"] + ' munched happily! 🍖')
+    return redirect(url_for("pet"))
+
+@app.route("/play", methods=["POST"])
+def play():
+    flash(fake_pet["name"] + ' had a energetic session! 🎾')
+    return redirect(url_for("pet"))
+
+@app.route("/sleep", methods=["POST"])
+def sleep():
+    flash(fake_pet["name"] + ' took a nap. 😴')
+    return redirect(url_for("pet"))
