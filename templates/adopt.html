@@ -4,15 +4,15 @@
         <h1>Adopt your pet</h1>
 
         <form method="post" action="/adopt">
-        <div class="row row-cols-5 g-3 mt-2">
+        <div class="row row-cols-6 g-3 mt-2">
             {% for pet in species %}
                 <div class="col">
                     <label class="card text-center h-100 pet-card">
                         <div class="card-body">
                             <div class="display-4">{{ pet.emoji }}</div>
                             <h5>{{ pet.name }}</h5>
-                             <p class="text-secondary">{{ pet.trait }}</p>
-                             <input class="form-check-input" type="radio" name="species" value="{{ pet.name }}" required>
+                             <p class="text-secondary small mb-2">XP ×{{ pet.xp_multiplier }}</p>
+                             <input class="form-check-input" type="radio" name="species" value="{{ pet.id }}" required>
                         </div>
                     </label>
                 </div>

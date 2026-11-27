@@ -3,6 +3,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from flask import Flask, render_template, redirect, url_for, request, send_file, flash
+import db
 app = Flask(__name__)
 app.secret_key = "hangry-pets-dev-key"
 fake_pet = {
@@ -24,18 +25,11 @@ def pet():
 
 @app.route("/adopt", methods=["GET", "POST"])
 def adopt():
-    species = [
-        {"name": "Cat", "emoji": "🐱", "trait": "Independent"},
-        {"name": "Dog", "emoji": "🐶", "trait": "Loves attention"},
-        {"name": "Bunny", "emoji": "🐰", "trait": "Always snacking"},
-        {"name": "Dragon", "emoji": "🐉", "trait": "Earns extra XP"},
-        {"name": "Unicorn", "emoji": "🦄", "trait": "Levels up fastest"},
-    ]
+    species = db.get_species()
     if request.method == "POST":
         chosen = request.form["species"]
         name = request.form["pet_name"]
         fake_pet["name"] = name
-        fake_pet["species"] = chosen
         return redirect(url_for("pet"))
     return render_template("adopt.html", species=species)
 
