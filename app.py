@@ -2,7 +2,7 @@ import io
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from flask import Flask, render_template, redirect, url_for, request, send_file, flash
+from flask import Flask, render_template, redirect, url_for, request, send_file, flash, session
 import db
 app = Flask(__name__)
 app.secret_key = "hangry-pets-dev-key"
@@ -42,6 +42,15 @@ def login():
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if request.method == "POST":
+        username = request.form["username"].strip()
+        password = request.form["password"]
+        user_id = db.create_user(username, password)
+        if user_id is None:
+            flash("That username is taken. Try another one.", "danger")
+            return redirect(url_for("signup"))
+        session["user_id"] = user_id
+        session["username"] = username
+        flash(f"Welcome, {username}! Now adopt your first pet. 🐾")
         return redirect(url_for("adopt"))
     return render_template("signup.html")
 
