@@ -79,12 +79,16 @@
             <div class="container">
                 <a class="navbar-brand text-danger logo-font" href="{{ url_for('pet')}}">Hangry Pets</a>
                 <div class="d-flex gap-3">
-                    <a class="nav-link" href="{{ url_for('pet') }}">My Pet</a>
-                    <a class="nav-link" href="{{ url_for('adopt') }}">Adopt</a>
-                    <a class="nav-link" href="{{ url_for('history') }}">History</a>
-                    <a class="nav-link" href="{{ url_for('login') }}">Log in</a>
-                    <a class="nav-link" href="{{ url_for('signup') }}">Sign up</a>
-                    <a class="nav-link" href="{{url_for('logout')}}">Log out</a>
+                    {% if session.user_id %}
+                        <a class="nav-link" href="{{ url_for('pet') }}">My Pet</a>
+                        <a class="nav-link" href="{{ url_for('adopt') }}">Adopt</a>
+                        <a class="nav-link" href="{{ url_for('history') }}">History</a>
+                        <span class="nav-link text-secondary">Hi, {{ session.username }}</span>
+                        <a class="nav-link" href="{{url_for('logout')}}">Log out</a>
+                    {% else %}
+                        <a class="nav-link" href="{{ url_for('login') }}">Log in</a>
+                        <a class="nav-link" href="{{ url_for('signup') }}">Sign up</a>
+                    {% endif %}
                 </div>
             </div>
         </nav>
