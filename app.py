@@ -36,6 +36,15 @@ def adopt():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
+        username = request.form["username"].strip()
+        password = request.form["password"]
+        user = db.check_login(username, password)
+        if user is None:
+            flash("Wrong username or password.", "danger")
+            return redirect(url_for("login"))
+        session["user_id"] = user["id"]
+        session["username"] = user["username"]
+        flash(f"Welcome back, {user['username']}! 👋")
         return redirect(url_for("pet"))
     return render_template("login.html")
 

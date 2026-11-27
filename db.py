@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 DB_PATH = Path(__file__).parent / "database" / "pet.db"
 
@@ -30,3 +30,14 @@ def create_user(username, password):
         return None
     finally:
         conn.close()
+
+
+def check_login(username, password):
+    conn = connect()
+    user = conn.execute(
+        "SELECT * FROM User WHERE username = ?", (username,)
+    ).fetchone()
+    conn.close()
+    if user and check_password_hash(user["password"], password):
+        return user
+    return None
