@@ -68,9 +68,5 @@ def adopt_pet(owner_id, species_id, name):
     conn.close()
 
 
-@app.route("/logout")
-def logout():
-    session.clear()
-    flash("You logged out.")
-    return redirect(url_for("login"))
+
 
