@@ -41,3 +41,36 @@ def check_login(username, password):
     if user and check_password_hash(user["password"], password):
         return user
     return None
+
+
+def get_pet(owner_id):
+    conn = connect()
+    pet = conn.execute(
+        """
+        SELECT Pets.*, Species.name AS species, Species.emoji, Species.xp_multiplier
+        FROM Pets
+        JOIN Species ON Pets.species_id = Species.id
+        WHERE Pets.owner_id = ?
+        """,
+        (owner_id,),
+    ).fetchone()
+    conn.close()
+    return pet
+
+
+def adopt_pet(owner_id, species_id, name):
+    conn = connect()
+    conn.execute(
+        "INSERT INTO Pets (owner_id, species_id, name) VALUES (?, ?, ?)",
+        (owner_id, species_id, name),
+    )
+    conn.commit()
+    conn.close()
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You logged out.")
+    return redirect(url_for("login"))
+

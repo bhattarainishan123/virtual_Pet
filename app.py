@@ -25,12 +25,22 @@ def pet():
 
 @app.route("/adopt", methods=["GET", "POST"])
 def adopt():
-    species = db.get_species()
-    if request.method == "POST":
-        chosen = request.form["species"]
-        name = request.form["pet_name"]
-        fake_pet["name"] = name
+    if "user_id" not in session:
+        flash("Please log in first.", "danger")
+        return redirect(url_for("login"))
+
+    if db.get_pet(session["user_id"]):
+        flash("You already have a pet! 🐾")
         return redirect(url_for("pet"))
+    
+    if request.method == "POST":
+        species_id = request.form["species"]
+        name = request.form["pet_name"].strip()
+        db.adopt_pet(session["user_id"], species_id, name)
+        flash(f"Welcome home, {name} 🎉")
+        return redirect(url_for("pet"))
+
+    species = db.get_species()
     return render_template("adopt.html", species=species)
 
 @app.route("/login", methods=["GET", "POST"])
@@ -103,6 +113,7 @@ def sleep():
 
 @app.route("/logout")
 def logout():
+    session.clear()
     flash("You logged out.")
     return redirect(url_for("login"))
 
