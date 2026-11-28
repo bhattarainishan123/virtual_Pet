@@ -20,7 +20,14 @@ care_counts = {"Feed": 12, "Play": 7, "Sleep": 9}
 
 @app.route("/")
 def pet():
-    return render_template("pet.html", pet=fake_pet)
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    my_pet = db.get_pet(session["user_id"])
+    if my_pet is None:
+        flash("You don't have a pet yet. You have to Adopt one.")
+        return redirect(url_for("adopt"))
+    return render_template("pet.html", pet=my_pet)
 
 
 @app.route("/adopt", methods=["GET", "POST"])
