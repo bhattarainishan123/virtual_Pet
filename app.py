@@ -13,17 +13,6 @@ def localtime(utc_text):
     utc_time = datetime.strptime(utc_text, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
     return utc_time.astimezone().strftime("%b %d, %I:%M %p")
 
-fake_pet = {
-    "name": "Blaze",
-    "emoji": "🐉",
-    "species": "Dragon",
-    "level": 2,
-    "xp": 46,
-    "hunger": 40,
-    "happiness": 28,
-    "energy": 10,
-}
-care_counts = {"Feed": 12, "Play": 7, "Sleep": 9}
 
 CARE_RULES = {
     "Feed": {"hunger": 20, "happiness": 0, "energy": 0, "xp": 10, "msg": "munched happily 🍖"},
@@ -128,11 +117,24 @@ def signup():
 
 @app.route("/history")
 def history():
-    return render_template("history.html", pet=fake_pet, care=care_counts)
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    my_pet = db.get_pet(session["user_id"])
+    if my_pet is None:
+        return redirect(url_for("adopt"))
+    activity = db.get_recent_activity(my_pet["id"], limit=10)
+    return render_template("history.html", pet=my_pet, activity=activity)
 
 
 @app.route("/care-chart.png")
 def care_chart():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    my_pet = db.get_pet(session["user_id"])
+    if my_pet is None:
+        return redirect(url_for("adopt"))
+
+    care_counts = db.get_care_counts(my_pet["id"])
     actions = list(care_counts.keys())
     counts = list(care_counts.values())
     colors = ["#D9622B", "#B07A06", "#2F6BB3"]
@@ -166,3 +168,4 @@ def logout():
     session.clear()
     flash("You logged out.")
     return redirect(url_for("login"))
+

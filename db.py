@@ -1,6 +1,7 @@
 import sqlite3
 from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
+import pandas as pd
 
 DB_PATH = Path(__file__).parent / "database" / "pet.db"
 
@@ -98,3 +99,18 @@ def get_recent_activity(pet_id, limit=7 ):
     ).fetchall()
     conn.close()
     return rows
+
+def get_care_counts(pet_id):
+    conn = sqlite3.connect(DB_PATH)
+    df = pd.read_sql_query(
+        """
+        SELECT action FROM Activity
+        WHERE pet_id = ? AND created_at >= datetime('now', '-7 days')
+        """,
+        conn,
+        params=(pet_id,),
+
+    )
+    conn.close()
+    counts = df["action"].value_counts()
+    return {action: int(counts.get(action, 0)) for action in["Feed", "Play", "Sleep"] }
