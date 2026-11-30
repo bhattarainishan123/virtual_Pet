@@ -85,6 +85,16 @@ def add_activity(pet_id, action):
     conn.close()
 
 
-
-
-
+def get_recent_activity(pet_id, limit=7 ):
+    conn = connect()
+    rows = conn.execute(
+    """ 
+    SELECT action, created_at FROM Activity
+    WHERE pet_id = ?
+    ORDER BY created_at DESC, id DESC
+    LIMIT ?
+    """,
+    (pet_id, limit),
+    ).fetchall()
+    conn.close()
+    return rows

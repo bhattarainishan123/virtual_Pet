@@ -53,12 +53,16 @@
         <div class="card-body">
             <h4>Recent activity</h4>
             <ul class="list-group list-group-flush">
+                {% set icons = {"Feed": "🍖", "Play": "🎾", "Sleep": "😴"}%}
+                {% set words = {"Feed": "Fed", "Play": "Played with", "Sleep": "Good night " }%}
+                {% for a in activity %}
                 <li class="list-group-item px-0 d-flex justify-content-between">
-                    <span>🍖 Fed {{ pet.name }}</span><span class="text-secondary small">10:07 AM</span>
+                    <span>{{ icons[a.action] }} {{ words[a.action] }} {{ pet.name }} </span>
+                    <span class="text-secondary small">{{ a.created_at | localtime }}</span>
                 </li>
-                <li class="list-group-item px-0 d-flex justify-content-between">
-                    <span>😴 {{ pet.name }} took a nap</span><span class="text-secondary small">9:40 AM</span>
-                </li>
+                {% else %}
+                    <li class="list-group-item px-0 text-secondary"> No activity yet </li>
+                {% endfor %}
             </ul>
 
         </div>

@@ -4,8 +4,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from flask import Flask, render_template, redirect, url_for, request, send_file, flash, session
 import db
+from datetime import datetime, timezone
 app = Flask(__name__)
 app.secret_key = "hangry-pets-dev-key"
+
+@app.template_filter("localtime")
+def localtime(utc_text):
+    utc_time = datetime.strptime(utc_text, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+    return utc_time.astimezone().strftime("%b %d, %I:%M %p")
+
 fake_pet = {
     "name": "Blaze",
     "emoji": "🐉",
@@ -65,7 +72,8 @@ def pet():
     if my_pet is None:
         flash("You don't have a pet yet. You have to Adopt one.")
         return redirect(url_for("adopt"))
-    return render_template("pet.html", pet=my_pet)
+    activity = db.get_recent_activity(my_pet["id"])
+    return render_template("pet.html", pet=my_pet, activity=activity)
 
 
 @app.route("/adopt", methods=["GET", "POST"])
