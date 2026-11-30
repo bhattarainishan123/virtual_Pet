@@ -67,6 +67,24 @@ def adopt_pet(owner_id, species_id, name):
     conn.commit()
     conn.close()
 
+def update_pet(pet_id, hunger, happiness, energy, xp, level):
+    conn = connect()
+    conn.execute(
+        "UPDATE Pets SET hunger = ?, happiness = ?, energy = ?, xp = ?, level = ? WHERE id = ?",
+        (hunger, happiness, energy, xp, level, pet_id),
+    )
+    conn.commit()
+    conn.close()
+
+def add_activity(pet_id, action):
+    conn = connect()
+    conn.execute("INSERT INTO Activity (pet_id, action) VALUES (?, ?)", (pet_id, action),
+
+    )
+    conn.commit()
+    conn.close()
+
+
 
 
 

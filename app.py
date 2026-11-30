@@ -18,6 +18,44 @@ fake_pet = {
 }
 care_counts = {"Feed": 12, "Play": 7, "Sleep": 9}
 
+CARE_RULES = {
+    "Feed": {"hunger": 20, "happiness": 0, "energy": 0, "xp": 10, "msg": "munched happily 🍖"},
+    "Play": {"hunger": -5, "happiness": 20, "energy": -15, "xp": 15, "msg": "had an energetic session 🎾"},
+    "Sleep": {"hunger": -5, "happiness": 0, "energy": 30, "xp": 5, "msg": "took a nap. 😴"},
+
+}
+
+def clamp(value):
+    return max(0, min(100, value))
+
+def do_care(action):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    pet = db.get_pet(session["user_id"])
+    if pet is None:
+        return redirect(url_for("adopt"))
+    if action == "Play" and pet["energy"] < 15:
+        flash(f"{pet['name']} is too tired to play. Try Sleep 😴", "danger")
+        return redirect(url_for("pet"))
+
+    rule = CARE_RULES[action]
+    hunger = clamp(pet["hunger"] + rule ["hunger"])
+    happiness = clamp(pet["happiness"]+ rule["happiness"])
+    energy = clamp(pet["energy"]+ rule["energy"])
+    xp = pet["xp"] + round(rule["xp"]* pet["xp_multiplier"])
+    level = pet["level"]
+
+    message = f"{pet['name']} {rule['msg']}"
+    if xp >= level *100:
+        xp -= level *100
+        level += 1
+        message += f" Level up! Now level {level} ⭐"
+
+    db.update_pet(pet["id"], hunger, happiness, energy, xp, level)
+    db.add_activity(pet["id"], action)
+    flash(message)
+    return redirect(url_for("pet"))
+
 @app.route("/")
 def pet():
     if "user_id" not in session:
@@ -105,22 +143,18 @@ def care_chart():
 
 @app.route("/feed", methods=["POST"])
 def feed():
-    flash(fake_pet["name"] + ' munched happily! 🍖')
-    return redirect(url_for("pet"))
+    return do_care("Feed")
 
 @app.route("/play", methods=["POST"])
 def play():
-    flash(fake_pet["name"] + ' had a energetic session! 🎾')
-    return redirect(url_for("pet"))
+   return do_care("Play")
 
 @app.route("/sleep", methods=["POST"])
 def sleep():
-    flash(fake_pet["name"] + ' took a nap. 😴')
-    return redirect(url_for("pet"))
+    return do_care("Sleep")
 
 @app.route("/logout")
 def logout():
     session.clear()
     flash("You logged out.")
     return redirect(url_for("login"))
-
