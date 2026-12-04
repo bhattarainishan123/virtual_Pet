@@ -2,6 +2,7 @@ import sqlite3
 from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
 import pandas as pd
+import random
 
 DB_PATH = Path(__file__).parent / "database" / "pet.db"
 
@@ -101,7 +102,7 @@ def get_recent_activity(pet_id, limit=7 ):
     return rows
 
 def get_care_counts(pet_id):
-    conn = sqlite3.connect(DB_PATH)
+    conn = connect()
     df = pd.read_sql_query(
         """
         SELECT action FROM Activity
@@ -114,3 +115,11 @@ def get_care_counts(pet_id):
     conn.close()
     counts = df["action"].value_counts()
     return {action: int(counts.get(action, 0)) for action in["Feed", "Play", "Sleep"] }
+
+def adoption_candidates():
+    species = get_species() 
+    adoptions = []
+    for i in range(4):
+        adoptions.append(species[random.randrange(len(species))])
+
+    return adoptions
