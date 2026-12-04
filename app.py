@@ -82,8 +82,8 @@ def adopt():
         flash(f"Welcome home, {name} 🎉")
         return redirect(url_for("pet"))
 
-    species = db.get_species()
-    return render_template("adopt.html", species=species)
+    candidates = db.adoption_candidates()
+    return render_template("adopt.html", candidates=candidates)
 
 @app.route("/login", methods=["GET", "POST"])
 def login():

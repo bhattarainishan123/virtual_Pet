@@ -63,7 +63,32 @@ SPECIES = [
     ("Rabbit",  "🐰", 2, 2, 3, 1.0),
     ("Hamster", "🐹", 1, 1, 2, 0.9),
     ("Parrot",  "🦜", 2, 3, 2, 1.1),
-    ("Turtle",  "🐢", 1, 1, 1, 0.8)
+    ("Turtle",  "🐢", 1, 1, 1, 0.8),
+    ("Fox",     "🦊", 2, 3, 2, 1.2),
+    ("Bear",    "🐻", 3, 2, 1, 1.3),
+    ("Panda",   "🐼", 2, 3, 1, 1.1),
+    ("Lion",    "🦁", 3, 3, 2, 1.4),
+    ("Tiger",   "🐯", 3, 2, 3, 1.3),
+    ("Monkey",  "🐵", 2, 3, 3, 1.2),
+    ("Koala",   "🐨", 1, 2, 1, 0.9),
+    ("Penguin", "🐧", 2, 2, 2, 1.0),
+    ("Frog",    "🐸", 1, 2, 3, 1.0),
+    ("Owl",     "🦉", 1, 3, 2, 1.1),
+    ("Elephant","🐘", 3, 2, 1, 1.3),
+    ("Giraffe", "🦒", 2, 2, 1, 1.1),
+    ("Zebra",   "🦓", 2, 2, 3, 1.1),
+    ("Deer",    "🦌", 2, 3, 2, 1.0),
+    ("Hedgehog","🦔", 1, 2, 2, 0.9),
+    ("Bat",     "🦇", 1, 2, 3, 1.0),
+    ("Dolphin", "🐬", 2, 3, 3, 1.2),
+    ("Whale",   "🐳", 3, 2, 1, 1.3),
+    ("Octopus", "🐙", 2, 3, 2, 1.2),
+    ("Crab",    "🦀", 1, 2, 2, 0.9),
+    ("Lizard",  "🦎", 1, 1, 3, 1.0),
+    ("Snake",   "🐍", 1, 2, 2, 1.0),
+    ("Unicorn", "🦄", 2, 3, 3, 0.5),
+    ("Dragon",  "🐉", 3, 3, 3, 0.4),
+    ("Phoenix", "🐦‍🔥", 2, 3, 3, 0.5)
 ]
 
 def main():
@@ -72,8 +97,8 @@ def main():
     conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON")
 
-    for table in ["Activity", "Pets", "Species", "User"]:
-        conn.execute(f"DROP TABLE IF EXISTS {table}")
+    for table in ["Activity", "Pets", "User", "Species"]:
+    	conn.execute(f"DROP TABLE IF EXISTS {table}")
 
     conn.execute(SQL_User)
     conn.execute(SQL_Species)
