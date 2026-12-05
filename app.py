@@ -15,7 +15,7 @@ def localtime(utc_text):
 
 
 CARE_RULES = {
-    "Feed": {"hunger": 20, "happiness": 0, "energy": 0, "xp": 10, "msg": "munched happily 🍖"},
+    "Feed": {"hunger": 20, "happiness": -5, "energy": 0, "xp": 10, "msg": "munched happily 🍖"},
     "Play": {"hunger": -5, "happiness": 20, "energy": -15, "xp": 15, "msg": "had an energetic session 🎾"},
     "Sleep": {"hunger": -5, "happiness": 0, "energy": 30, "xp": 5, "msg": "took a nap. 😴"},
 
@@ -35,9 +35,18 @@ def do_care(action):
         return redirect(url_for("pet"))
 
     rule = CARE_RULES[action]
-    hunger = clamp(pet["hunger"] + rule ["hunger"])
-    happiness = clamp(pet["happiness"]+ rule["happiness"])
-    energy = clamp(pet["energy"]+ rule["energy"])
+    if action == "Play":
+        hunger_change = rule["hunger"] * pet["hunger_rate"]
+        happiness_change = rule["happiness"] * pet["happiness_rate"]
+        energy_change = rule["energy"] * pet["energy_rate"]
+    else:
+        hunger_change = rule["hunger"]
+        happiness_change = rule["happiness"]
+        energy_change = rule["energy"]
+
+    hunger = clamp(pet["hunger"] + hunger_change)
+    happiness = clamp(pet["happiness"] + happiness_change)
+    energy = clamp(pet["energy"] + energy_change)
     xp = pet["xp"] + round(rule["xp"]* pet["xp_multiplier"])
     level = pet["level"]
 

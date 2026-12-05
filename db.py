@@ -49,7 +49,8 @@ def get_pet(owner_id):
     conn = connect()
     pet = conn.execute(
         """
-        SELECT Pets.*, Species.name AS species, Species.emoji, Species.xp_multiplier
+        SELECT Pets.*, Species.name AS species, Species.emoji, Species.xp_multiplier,
+               Species.hunger_rate, Species.happiness_rate, Species.energy_rate
         FROM Pets
         JOIN Species ON Pets.species_id = Species.id
         WHERE Pets.owner_id = ?
