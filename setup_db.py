@@ -3,7 +3,7 @@ from pathlib import Path
 
 DB_PATH = Path(__file__).parent / "database" / "pet.db"
 
-
+# all the basic table create statements
 SQL_User = '''CREATE TABLE IF NOT EXISTS User (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   username        TEXT NOT NULL UNIQUE,
@@ -56,7 +56,7 @@ SQL_Activity = '''CREATE TABLE IF NOT EXISTS Activity (
   FOREIGN KEY (pet_id) REFERENCES Pets(id) ON DELETE CASCADE
 )'''
 
-
+# all of the pet species with their associated stats + emojis
 SPECIES = [
     ("Cat",     "🐱", 2, 1, 1, 1.1),
     ("Dog",     "🐶", 3, 2, 2, 1.2),
@@ -97,22 +97,25 @@ def main():
     conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON")
 
+    # drop tables
     for table in ["Activity", "Pets", "User", "Species"]:
     	conn.execute(f"DROP TABLE IF EXISTS {table}")
 
+    # create all the tables
     conn.execute(SQL_User)
     conn.execute(SQL_Species)
     conn.execute(SQL_Pets)
     conn.execute(SQL_Activity)
     conn.execute(SQL_Pets_Update_Trigger)
 
-
+    # add the species to the species table
     conn.executemany(
         "INSERT INTO Species (name, emoji, hunger_rate, happiness_rate, energy_rate, xp_multiplier)"
         "VALUES (?, ?, ?, ?, ?, ?)",
         SPECIES,
     )
 
+    # commit and close everything
     conn.commit()
     conn.close()
     print(f"Database created at {DB_PATH}")
